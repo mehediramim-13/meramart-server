@@ -3,6 +3,7 @@ import helmet from "helmet";
 import cors from "cors";
 import morgan from "morgan";
 import { env } from "./config/env.js";
+import { betterAuthExpressHandler } from "./config/auth.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
 import apiRouter from "./routes/index.js";
@@ -19,7 +20,6 @@ app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      // Allow non-browser clients (Postman, curl, Stripe webhooks) that send no Origin header
       if (!origin || origin === env.CLIENT_URL) {
         return callback(null, true);
       }
@@ -35,10 +35,12 @@ if (!env.isProduction) {
   app.use(morgan("dev"));
 }
 
-// NOTE: Stripe raw-body webhook (Module 10) and Better Auth handler (Module 3)
-// will be mounted right here BEFORE express.json().
+// NOTE: Stripe raw-body webhook (POST /api/payments/webhook) mounts BEFORE express.json() in Module 10.
 
-// Body parsers
+// Better Auth handler MUST be mounted BEFORE express.json() (Express 5 wildcard: *splat)
+app.all("/api/auth/*splat", betterAuthExpressHandler);
+
+// Body parsers for all other routes
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 
