@@ -3,6 +3,8 @@ import { getDbStatus } from "../config/db.js";
 import { ensureDB } from "../middleware/db.middleware.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 import userRoutes from "./user.routes.js";
+import catalogRoutes from "./catalog.routes.js";
+import adminRoutes from "./admin.routes.js";
 
 const router = Router();
 
@@ -18,9 +20,10 @@ router.get("/health", (_req, res) => {
   });
 });
 
-// Ensure MongoDB connection is active for all database-backed routes (serverless-safe)
 router.use(ensureDB);
 
 router.use("/users", userRoutes);
+router.use("/", catalogRoutes);
+router.use("/admin", adminRoutes);
 
 export default router;

@@ -1,0 +1,54 @@
+import { Router } from "express";
+import { requireAuth, requireRole } from "../middleware/auth.middleware.js";
+import { validate } from "../middleware/validate.middleware.js";
+import { ROLES } from "../utils/constants.js";
+import {
+  adminUsersQuerySchema,
+  updateUserStatusSchema,
+} from "../validators/admin.validator.js";
+import {
+  createStoreSchema,
+  updateStoreSchema,
+  storeIdParamSchema,
+} from "../validators/store.validator.js";
+import {
+  createCategorySchema,
+  updateCategorySchema,
+  categoryIdParamSchema,
+} from "../validators/category.validator.js";
+import * as adminController from "../controllers/admin.controller.js";
+
+const router = Router();
+
+router.use(requireAuth, requireRole(ROLES.ADMIN));
+
+// Users & Managers
+router.get("/users", validate(adminUsersQuerySchema), adminController.getUsers);
+router.get("/managers", adminController.getManagers);
+router.patch(
+  "/users/:id/status",
+  validate(updateUserStatusSchema),
+  adminController.updateUserStatus
+);
+
+// Stores CRUD
+router.get("/stores", adminController.getStores);
+router.post("/stores", validate(createStoreSchema), adminController.createStore);
+router.patch("/stores/:id", validate(updateStoreSchema), adminController.updateStore);
+router.delete("/stores/:id", validate(storeIdParamSchema), adminController.deleteStore);
+
+// Categories CRUD
+router.get("/categories", adminController.getCategories);
+router.post("/categories", validate(createCategorySchema), adminController.createCategory);
+router.patch(
+  "/categories/:id",
+  validate(updateCategorySchema),
+  adminController.updateCategory
+);
+router.delete(
+  "/categories/:id",
+  validate(categoryIdParamSchema),
+  adminController.deleteCategory
+);
+
+export default router;
