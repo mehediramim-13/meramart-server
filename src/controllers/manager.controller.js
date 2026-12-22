@@ -1,6 +1,7 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 import * as productService from "../services/product.service.js";
+import * as orderService from "../services/order.service.js";
 
 export const getManagerProducts = asyncHandler(async (req, res) => {
   const { products, meta } = await productService.listManagerProducts(
@@ -33,4 +34,22 @@ export const deleteManagerProduct = asyncHandler(async (req, res) => {
     req.validated.params.id
   );
   return sendSuccess(res, { data: result });
+});
+
+export const getManagerOrders = asyncHandler(async (req, res) => {
+  const { orders, meta } = await orderService.listManagerOrders(
+    req.managerStore._id,
+    req.validated.query
+  );
+  return sendSuccess(res, { data: orders, meta });
+});
+
+export const updateManagerOrderStatus = asyncHandler(async (req, res) => {
+  const order = await orderService.updateManagerOrderStatus(
+    req.managerStore._id,
+    req.validated.params.id,
+    req.user._id,
+    req.validated.body
+  );
+  return sendSuccess(res, { data: order });
 });

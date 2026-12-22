@@ -12,6 +12,10 @@ import {
   productIdParamSchema,
   managerProductsQuerySchema,
 } from "../validators/product.validator.js";
+import {
+  managerOrdersQuerySchema,
+  updateOrderStatusSchema,
+} from "../validators/order.validator.js";
 import * as managerController from "../controllers/manager.controller.js";
 
 const router = Router();
@@ -19,6 +23,7 @@ const router = Router();
 // Every manager route verifies authentication, manager role, and resolves the manager's assigned store from DB
 router.use(requireAuth, requireRole(ROLES.MANAGER), attachManagerStore);
 
+// Products
 router.get(
   "/products",
   validate(managerProductsQuerySchema),
@@ -38,6 +43,18 @@ router.delete(
   "/products/:id",
   validate(productIdParamSchema),
   managerController.deleteManagerProduct
+);
+
+// Orders
+router.get(
+  "/orders",
+  validate(managerOrdersQuerySchema),
+  managerController.getManagerOrders
+);
+router.patch(
+  "/orders/:id/status",
+  validate(updateOrderStatusSchema),
+  managerController.updateManagerOrderStatus
 );
 
 export default router;
