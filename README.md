@@ -37,6 +37,7 @@ MeraMart connects customers with local grocery stores across Dhaka, enabling fas
 | `stripe` | BDT Checkout Sessions, raw-body webhooks, and automated refunds |
 | `@google/genai` | Google Gemini AI grocery assistant (`GEMINI_MODEL`) |
 | `cloudinary`, `multer` (v2) | Serverless in-memory image upload and CDN hosting |
+| `nodemailer` | Gmail SMTP password reset email delivery for Better Auth |
 | `helmet`, `cors`, `express-rate-limit` | Security headers, strict `CLIENT_URL` CORS, API & AI rate limits |
 | `dotenv`, `morgan` | Environment loading and development HTTP request logging |
 

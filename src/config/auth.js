@@ -5,6 +5,7 @@ import { toNodeHandler } from "better-auth/node";
 import { ObjectId } from "mongodb";
 import { connectDB } from "./db.js";
 import { env, requireEnv } from "./env.js";
+import { sendPasswordResetEmail } from "./mailer.js";
 import { ROLES, SIGNUP_ALLOWED_ROLES } from "../utils/constants.js";
 
 const globalAuthCache = globalThis.__meramartAuthCache || {
@@ -41,32 +42,11 @@ function buildAuthInstance(db, client) {
       minPasswordLength: 6,
       autoSignIn: false,
       async sendResetPassword({ user, url }) {
-        const resendKey = process.env.RESEND_API_KEY;
-        const fromAddress = process.env.EMAIL_FROM || "MeraMart <onboarding@resend.dev>";
-
-        if (resendKey) {
-          const response = await fetch("https://api.resend.com/emails", {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${resendKey}`,
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              from: fromAddress,
-              to: [user.email],
-              subject: "Reset your MeraMart password",
-              html: `<p>Hi ${user.name || "there"},</p><p>Click the link below to reset your MeraMart password:</p><p><a href="${url}">Reset Password</a></p><p>If you did not request this, you can safely ignore this email.</p>`,
-            }),
-          });
-          if (!response.ok) {
-            console.error("Failed to send password reset email:", response.status);
-          }
-          return;
-        }
-
-        if (!env.isProduction) {
-          console.info(`[MeraMart Password Reset] ${user.email}: ${url}`);
-        }
+        await sendPasswordResetEmail({
+          to: user.email,
+          name: user.name,
+          url,
+        });
       },
     },
     socialProviders,
