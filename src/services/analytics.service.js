@@ -553,9 +553,19 @@ export async function getCustomerOrderStats(customerId) {
                   ],
                 },
               },
+              pendingOrders: {
+                $sum: {
+                  $cond: [{ $eq: ["$orderStatus", ORDER_STATUS.PENDING] }, 1, 0],
+                },
+              },
               deliveredOrders: {
                 $sum: {
                   $cond: [{ $eq: ["$orderStatus", ORDER_STATUS.DELIVERED] }, 1, 0],
+                },
+              },
+              cancelledOrders: {
+                $sum: {
+                  $cond: [{ $eq: ["$orderStatus", ORDER_STATUS.CANCELLED] }, 1, 0],
                 },
               },
               activeOrders: {
@@ -583,7 +593,10 @@ export async function getCustomerOrderStats(customerId) {
               _id: 0,
               totalOrders: 1,
               totalSpent: { $round: ["$totalSpent", 2] },
+              pendingOrders: 1,
               deliveredOrders: 1,
+              completedOrders: "$deliveredOrders",
+              cancelledOrders: 1,
               activeOrders: 1,
             },
           },
@@ -592,6 +605,43 @@ export async function getCustomerOrderStats(customerId) {
           { $group: { _id: "$orderStatus", count: { $sum: 1 } } },
           { $project: { _id: 0, status: "$_id", count: 1 } },
         ],
+        recentOrders: [
+          { $sort: { createdAt: -1 } },
+          { $limit: 5 },
+          {
+            $lookup: {
+              from: "stores",
+              localField: "store",
+              foreignField: "_id",
+              as: "storeDoc",
+              pipeline: [{ $project: { name: 1, slug: 1 } }],
+            },
+          },
+          { $unwind: { path: "$storeDoc", preserveNullAndEmptyArrays: true } },
+          {
+            $project: {
+              _id: 1,
+              orderNumber: 1,
+              orderStatus: 1,
+              paymentStatus: 1,
+              paymentMethod: 1,
+              total: 1,
+              itemCount: { $size: { $ifNull: ["$items", []] } },
+              store: {
+                $cond: {
+                  if: { $ifNull: ["$storeDoc._id", false] },
+                  then: {
+                    _id: "$storeDoc._id",
+                    name: "$storeDoc.name",
+                    slug: "$storeDoc.slug",
+                  },
+                  else: null,
+                },
+              },
+              createdAt: 1,
+            },
+          },
+        ],
       },
     },
   ]);
@@ -599,12 +649,16 @@ export async function getCustomerOrderStats(customerId) {
   const summary = agg?.summary?.[0] || {
     totalOrders: 0,
     totalSpent: 0,
+    pendingOrders: 0,
     deliveredOrders: 0,
+    completedOrders: 0,
+    cancelledOrders: 0,
     activeOrders: 0,
   };
 
   return {
     ...summary,
     statusBreakdown: agg?.statusBreakdown || [],
+    recentOrders: agg?.recentOrders || [],
   };
 }
