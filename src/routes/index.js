@@ -4,6 +4,8 @@ import { ensureDB } from "../middleware/db.middleware.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 import userRoutes from "./user.routes.js";
 import catalogRoutes from "./catalog.routes.js";
+import managerRoutes from "./manager.routes.js";
+import uploadRoutes from "./upload.routes.js";
 import adminRoutes from "./admin.routes.js";
 
 const router = Router();
@@ -24,6 +26,8 @@ router.use(ensureDB);
 
 router.use("/users", userRoutes);
 router.use("/", catalogRoutes);
+router.use("/manager", managerRoutes);
+router.use("/uploads", uploadRoutes);
 router.use("/admin", adminRoutes);
 
 export default router;
