@@ -1,21 +1,45 @@
 import "dotenv/config";
 import { z } from "zod";
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  PORT: z.coerce.number().int().positive().default(5000),
-  MONGODB_URI: z.string().optional().default(""),
-  BETTER_AUTH_SECRET: z.string().optional().default(""),
-  BETTER_AUTH_URL: z.string().optional().default(""),
-  CLIENT_URL: z.string().url().default("http://localhost:3000"),
-  GOOGLE_CLIENT_ID: z.string().optional().default(""),
-  GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
-  STRIPE_SECRET_KEY: z.string().optional().default(""),
-  STRIPE_WEBHOOK_SECRET: z.string().optional().default(""),
-  GEMINI_API_KEY: z.string().optional().default(""),
-  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
-  CLOUDINARY_URL: z.string().optional().default(""),
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    PORT: z.coerce.number().int().positive().default(5000),
+    MONGODB_URI: z.string().optional().default(""),
+    BETTER_AUTH_SECRET: z.string().optional().default(""),
+    BETTER_AUTH_URL: z.string().optional().default(""),
+    CLIENT_URL: z.string().url("CLIENT_URL must be a valid URL from environment variables"),
+    CROSS_SITE_COOKIES: z
+      .enum(["true", "false"])
+      .optional()
+      .default("false")
+      .transform((v) => v === "true"),
+    GOOGLE_CLIENT_ID: z.string().optional().default(""),
+    GOOGLE_CLIENT_SECRET: z.string().optional().default(""),
+    STRIPE_SECRET_KEY: z.string().optional().default(""),
+    STRIPE_WEBHOOK_SECRET: z.string().optional().default(""),
+    GEMINI_API_KEY: z.string().optional().default(""),
+    GEMINI_MODEL: z.string().default("gemini-3.5-flash-lite"),
+    CLOUDINARY_URL: z.string().optional().default(""),
+    RESEND_API_KEY: z.string().optional().default(""),
+    EMAIL_FROM: z.string().optional().default(""),
+  })
+  .superRefine((data, ctx) => {
+    if (data.NODE_ENV === "production") {
+      try {
+        const hostname = new URL(data.CLIENT_URL).hostname;
+        if (hostname === "localhost" || hostname === "127.0.0.1") {
+          ctx.addIssue({
+            code: "custom",
+            path: ["CLIENT_URL"],
+            message: "CLIENT_URL must not point to localhost in production",
+          });
+        }
+      } catch {
+        // Already validated by z.string().url()
+      }
+    }
+  });
 
 const parsed = envSchema.safeParse(process.env);
 

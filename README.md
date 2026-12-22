@@ -91,8 +91,10 @@ All responses follow the shared contract:
 ### Auth & Profile
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `ALL` | `/api/auth/*` | Public | Better Auth endpoints (sign-up, sign-in, Google OAuth, sign-out, get-session) |
-| `PATCH` | `/api/users/profile` | Authenticated | Update own `name`, `phone`, `address`, `image` |
+| `ALL` | `/api/auth/*` | Public | Better Auth endpoints (sign-up, sign-in, Google OAuth, forgot/reset password, sign-out, get-session) |
+| `GET` | `/api/users/profile` | Authenticated | View authenticated user profile (all roles) |
+| `PATCH` | `/api/users/profile` | Authenticated | Update own `name`, `phone`, `address`, `image` (no role escalation) |
+| `GET` | `/api/users/overview` | Customer | Customer dashboard analytics (total, pending, completed, cancelled, spent, recent orders) |
 
 ### Public Catalog & Reviews
 | Method | Endpoint | Access | Description |
@@ -100,7 +102,8 @@ All responses follow the shared contract:
 | `GET` | `/api/health` | Public | API & database health check |
 | `GET` | `/api/stores` | Public | List active stores |
 | `GET` | `/api/categories` | Public | List active categories |
-| `GET` | `/api/products` | Public | Search/filter/sort/paginate products (`search`, `category`, `store`, `minPrice`, `maxPrice`, `inStock`, `discounted`, `sort`, `page`, `limit`) |
+| `GET` | `/api/products` | Public | Search/filter/sort/paginate products (`search`, `category`, `store`, `minPrice`, `maxPrice`, `inStock`, `discounted`, `featured`, `sort`, `page`, `limit`) |
+| `GET` | `/api/products/featured` | Public | List featured in-stock products (`limit`) |
 | `GET` | `/api/products/:id` | Public | Product details |
 | `GET` | `/api/products/:id/reviews` | Public | Paginated product reviews & rating breakdown |
 | `POST` | `/api/products/:id/reviews` | Customer | Create review (requires a `Delivered` order containing this product) |
