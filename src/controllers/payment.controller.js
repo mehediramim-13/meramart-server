@@ -13,9 +13,8 @@ export const createCheckoutSession = asyncHandler(async (req, res) => {
 });
 
 export const stripeWebhook = asyncHandler(async (req, res) => {
-  await connectDB();
   const signature = req.headers["stripe-signature"];
-  const result = await paymentService.handleStripeWebhook(req.body, signature);
+  const result = await paymentService.handleStripeWebhook(req.body, signature, connectDB);
   return sendSuccess(res, { data: result });
 });
 

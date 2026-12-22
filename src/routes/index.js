@@ -28,18 +28,16 @@ router.get("/health", (_req, res) => {
   });
 });
 
-router.use(ensureDB);
-
-router.use("/users", userRoutes);
+router.use("/users", ensureDB, userRoutes);
 router.use("/", catalogRoutes);
-router.use("/cart", cartRoutes);
-router.use("/orders", orderRoutes);
-router.use("/payments", paymentRoutes);
-router.use("/manager", managerRoutes);
-router.use("/uploads", uploadRoutes);
-router.use("/admin", adminRoutes);
-router.use("/wishlist", wishlistRoutes);
-router.use("/coupons", couponRoutes);
-router.use("/ai", aiRoutes);
+router.use("/cart", ensureDB, cartRoutes);
+router.use("/orders", ensureDB, orderRoutes);
+router.use("/payments", ensureDB, paymentRoutes);
+router.use("/manager", ensureDB, managerRoutes);
+router.use("/uploads", ensureDB, uploadRoutes);
+router.use("/admin", ensureDB, adminRoutes);
+router.use("/wishlist", ensureDB, wishlistRoutes);
+router.use("/coupons", ensureDB, couponRoutes);
+router.use("/ai", ensureDB, aiRoutes);
 
 export default router;

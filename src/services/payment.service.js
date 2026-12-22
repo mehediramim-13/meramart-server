@@ -268,7 +268,7 @@ async function markStripeOrderFailedOrExpired(session, eventType, reason) {
   return cancelledOrder || Order.findById(order._id).lean();
 }
 
-export async function handleStripeWebhook(rawBody, signatureHeader) {
+export async function handleStripeWebhook(rawBody, signatureHeader, ensureDbConnected) {
   if (!signatureHeader) {
     throw new AppError("Missing Stripe-Signature header", 400);
   }
@@ -281,6 +281,10 @@ export async function handleStripeWebhook(rawBody, signatureHeader) {
     event = stripe.webhooks.constructEvent(rawBody, signatureHeader, webhookSecret);
   } catch (err) {
     throw new AppError(`Webhook signature verification failed: ${err.message}`, 400);
+  }
+
+  if (typeof ensureDbConnected === "function") {
+    await ensureDbConnected();
   }
 
   const session = event.data?.object;
