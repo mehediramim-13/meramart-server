@@ -17,6 +17,7 @@ export const createProductSchema = {
       price: z.coerce.number().positive("Price must be greater than 0"),
       discountPrice: z.coerce.number().positive().nullable().optional().default(null),
       stock: z.coerce.number().int().min(0, "Stock cannot be negative").default(0),
+      isFeatured: z.boolean().optional().default(false),
       isActive: z.boolean().optional().default(true),
     })
     .refine(
@@ -43,6 +44,7 @@ export const updateProductSchema = {
       price: z.coerce.number().positive().optional(),
       discountPrice: z.coerce.number().positive().nullable().optional(),
       stock: z.coerce.number().int().min(0).optional(),
+      isFeatured: z.boolean().optional(),
       isActive: z.boolean().optional(),
     })
     .refine((data) => Object.keys(data).length > 0, {
@@ -59,9 +61,16 @@ export const managerProductsQuerySchema = {
     search: z.string().trim().optional(),
     category: objectIdSchema.optional(),
     inStock: booleanQuery,
+    featured: booleanQuery,
     isActive: booleanQuery,
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
+  }),
+};
+
+export const featuredProductsQuerySchema = {
+  query: z.object({
+    limit: z.coerce.number().int().min(1).max(24).default(8),
   }),
 };
 
@@ -75,6 +84,7 @@ export const publicProductsQuerySchema = {
       maxPrice: z.coerce.number().min(0).optional(),
       inStock: booleanQuery,
       discounted: booleanQuery,
+      featured: booleanQuery,
       sort: z
         .enum([
           "newest",

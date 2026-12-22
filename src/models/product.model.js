@@ -79,6 +79,10 @@ const productSchema = new mongoose.Schema(
       min: 0,
       default: 0,
     },
+    isFeatured: {
+      type: Boolean,
+      default: false,
+    },
     isActive: {
       type: Boolean,
       default: true,
@@ -100,5 +104,6 @@ productSchema.index({ price: 1 });
 productSchema.index({ discountPrice: 1 });
 productSchema.index({ stock: 1 });
 productSchema.index({ ratingAvg: -1 });
+productSchema.index({ isFeatured: 1, isActive: 1 });
 
 export const Product = mongoose.models.Product || mongoose.model("Product", productSchema);

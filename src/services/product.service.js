@@ -34,11 +34,12 @@ async function generateUniqueProductSlug(storeId, name, excludeId = null) {
 }
 
 export async function listManagerProducts(storeId, query) {
-  const { search, category, inStock, isActive, page = 1, limit = 20 } = query;
+  const { search, category, inStock, featured, isActive, page = 1, limit = 20 } = query;
   const filter = { store: storeId };
 
   if (category) filter.category = category;
   if (typeof isActive === "boolean") filter.isActive = isActive;
+  if (typeof featured === "boolean") filter.isFeatured = featured;
   if (inStock === true) filter.stock = { $gt: 0 };
   if (inStock === false) filter.stock = 0;
 
@@ -92,6 +93,7 @@ export async function createManagerProduct(storeId, payload) {
     price: payload.price,
     discountPrice: payload.discountPrice ?? null,
     stock: payload.stock,
+    isFeatured: payload.isFeatured ?? false,
     isActive: payload.isActive ?? true,
   });
 
@@ -140,6 +142,7 @@ export async function updateManagerProduct(storeId, productId, payload) {
   if (payload.price !== undefined) product.price = payload.price;
   if (payload.discountPrice !== undefined) product.discountPrice = payload.discountPrice;
   if (payload.stock !== undefined) product.stock = payload.stock;
+  if (payload.isFeatured !== undefined) product.isFeatured = payload.isFeatured;
   if (payload.isActive !== undefined) product.isActive = payload.isActive;
 
   await product.save();
@@ -194,6 +197,7 @@ export async function searchPublicProducts(query) {
     maxPrice,
     inStock,
     discounted,
+    featured,
     sort = "newest",
     page = 1,
     limit = 12,
@@ -235,6 +239,10 @@ export async function searchPublicProducts(query) {
     matchStage.stock = { $gt: 0 };
   } else if (inStock === false) {
     matchStage.stock = 0;
+  }
+
+  if (typeof featured === "boolean") {
+    matchStage.isFeatured = featured;
   }
 
   if (search) {
@@ -364,6 +372,28 @@ export async function searchPublicProducts(query) {
       totalPages: Math.ceil(total / limit) || 1,
     },
   };
+}
+
+export async function getFeaturedProducts({ limit = 8 } = {}) {
+  const activeStores = await Store.find({ isActive: true }).select("_id").lean();
+  const activeStoreIds = activeStores.map((s) => s._id);
+  if (activeStoreIds.length === 0) {
+    return [];
+  }
+
+  const products = await Product.find({
+    isActive: true,
+    isFeatured: true,
+    store: { $in: activeStoreIds },
+    stock: { $gt: 0 },
+  })
+    .populate("store", "name slug address")
+    .populate("category", "name slug image")
+    .sort({ ratingAvg: -1, createdAt: -1 })
+    .limit(limit)
+    .lean();
+
+  return products.map(enrichProduct);
 }
 
 export async function getPublicProductById(productId) {

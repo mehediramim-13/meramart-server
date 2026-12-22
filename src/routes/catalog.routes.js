@@ -5,6 +5,7 @@ import { validate } from "../middleware/validate.middleware.js";
 import { ROLES } from "../utils/constants.js";
 import {
   publicProductsQuerySchema,
+  featuredProductsQuerySchema,
   productIdParamSchema,
 } from "../validators/product.validator.js";
 import {
@@ -25,6 +26,12 @@ router.get(
   ensureDB,
   validate(publicProductsQuerySchema),
   productController.getProducts
+);
+router.get(
+  "/products/featured",
+  ensureDB,
+  validate(featuredProductsQuerySchema),
+  productController.getFeaturedProducts
 );
 router.get(
   "/products/:id",

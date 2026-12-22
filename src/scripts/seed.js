@@ -261,6 +261,7 @@ async function runSeed() {
           discountPrice: p.discountPrice,
           stock: p.stock,
           ratingAvg: p.ratingAvg,
+          isFeatured: Boolean(p.isFeatured ?? (p.ratingAvg >= 4.8 && p.stock > 0)),
           isActive: true,
         },
       },
