@@ -17,6 +17,11 @@ import {
   categoryIdParamSchema,
 } from "../validators/category.validator.js";
 import { adminTransactionsQuerySchema } from "../validators/payment.validator.js";
+import {
+  createCouponSchema,
+  updateCouponSchema,
+  couponIdParamSchema,
+} from "../validators/coupon.validator.js";
 import * as adminController from "../controllers/admin.controller.js";
 
 const router = Router();
@@ -60,6 +65,20 @@ router.get(
   "/transactions",
   validate(adminTransactionsQuerySchema),
   adminController.getTransactions
+);
+
+// Coupons CRUD
+router.get("/coupons", adminController.getCoupons);
+router.post("/coupons", validate(createCouponSchema), adminController.createCoupon);
+router.patch(
+  "/coupons/:id",
+  validate(updateCouponSchema),
+  adminController.updateCoupon
+);
+router.delete(
+  "/coupons/:id",
+  validate(couponIdParamSchema),
+  adminController.deleteCoupon
 );
 
 export default router;

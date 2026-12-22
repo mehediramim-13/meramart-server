@@ -5,6 +5,7 @@ import * as storeService from "../services/store.service.js";
 import * as categoryService from "../services/category.service.js";
 import * as paymentService from "../services/payment.service.js";
 import * as analyticsService from "../services/analytics.service.js";
+import * as couponService from "../services/coupon.service.js";
 
 export const getOverview = asyncHandler(async (_req, res) => {
   const overview = await analyticsService.getAdminOverview();
@@ -83,4 +84,27 @@ export const getTransactions = asyncHandler(async (req, res) => {
     req.validated.query
   );
   return sendSuccess(res, { data: transactions, meta });
+});
+
+export const getCoupons = asyncHandler(async (_req, res) => {
+  const coupons = await couponService.listAdminCoupons();
+  return sendSuccess(res, { data: coupons, meta: { total: coupons.length } });
+});
+
+export const createCoupon = asyncHandler(async (req, res) => {
+  const coupon = await couponService.createCoupon(req.validated.body);
+  return sendSuccess(res, { data: coupon, statusCode: 201 });
+});
+
+export const updateCoupon = asyncHandler(async (req, res) => {
+  const coupon = await couponService.updateCoupon(
+    req.validated.params.id,
+    req.validated.body
+  );
+  return sendSuccess(res, { data: coupon });
+});
+
+export const deleteCoupon = asyncHandler(async (req, res) => {
+  const result = await couponService.deleteCoupon(req.validated.params.id);
+  return sendSuccess(res, { data: result });
 });

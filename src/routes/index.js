@@ -10,6 +10,8 @@ import paymentRoutes from "./payment.routes.js";
 import managerRoutes from "./manager.routes.js";
 import uploadRoutes from "./upload.routes.js";
 import adminRoutes from "./admin.routes.js";
+import wishlistRoutes from "./wishlist.routes.js";
+import couponRoutes from "./coupon.routes.js";
 import aiRoutes from "./ai.routes.js";
 
 const router = Router();
@@ -36,6 +38,8 @@ router.use("/payments", paymentRoutes);
 router.use("/manager", managerRoutes);
 router.use("/uploads", uploadRoutes);
 router.use("/admin", adminRoutes);
+router.use("/wishlist", wishlistRoutes);
+router.use("/coupons", couponRoutes);
 router.use("/ai", aiRoutes);
 
 export default router;
