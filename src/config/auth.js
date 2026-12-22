@@ -40,6 +40,34 @@ function buildAuthInstance(db, client) {
       enabled: true,
       minPasswordLength: 6,
       autoSignIn: false,
+      async sendResetPassword({ user, url }) {
+        const resendKey = process.env.RESEND_API_KEY;
+        const fromAddress = process.env.EMAIL_FROM || "MeraMart <onboarding@resend.dev>";
+
+        if (resendKey) {
+          const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${resendKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              from: fromAddress,
+              to: [user.email],
+              subject: "Reset your MeraMart password",
+              html: `<p>Hi ${user.name || "there"},</p><p>Click the link below to reset your MeraMart password:</p><p><a href="${url}">Reset Password</a></p><p>If you did not request this, you can safely ignore this email.</p>`,
+            }),
+          });
+          if (!response.ok) {
+            console.error("Failed to send password reset email:", response.status);
+          }
+          return;
+        }
+
+        if (!env.isProduction) {
+          console.info(`[MeraMart Password Reset] ${user.email}: ${url}`);
+        }
+      },
     },
     socialProviders,
     user: {
@@ -75,7 +103,7 @@ function buildAuthInstance(db, client) {
       defaultCookieAttributes: {
         httpOnly: true,
         secure: env.isProduction,
-        sameSite: "lax",
+        sameSite: env.isProduction && env.CROSS_SITE_COOKIES ? "none" : "lax",
         path: "/",
       },
     },
@@ -112,6 +140,27 @@ function buildAuthInstance(db, client) {
             },
           };
         }
+
+        // Prevent role or account status escalation through Better Auth's built-in /update-user endpoint
+        if (ctx.path === "/update-user") {
+          const body = ctx.body || {};
+          if (Object.prototype.hasOwnProperty.call(body, "role") || Object.prototype.hasOwnProperty.call(body, "isActive")) {
+            throw new APIError("FORBIDDEN", {
+              message: "Role and account status cannot be modified via profile update.",
+            });
+          }
+        }
+
+        // Enforce uppercase + lowercase rule on password reset as well
+        if (ctx.path === "/reset-password") {
+          const newPassword = typeof ctx.body?.newPassword === "string" ? ctx.body.newPassword : "";
+          if (!/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword)) {
+            throw new APIError("BAD_REQUEST", {
+              message:
+                "New password must contain at least one uppercase letter and one lowercase letter.",
+            });
+          }
+        }
       }),
     },
     databaseHooks: {
@@ -134,6 +183,18 @@ function buildAuthInstance(db, client) {
                 address: typeof user.address === "string" ? user.address : "",
               },
             };
+          },
+        },
+        update: {
+          before: async (user, ctx) => {
+            // Defense-in-depth: never let /update-user mutate role or isActive
+            if (ctx?.path === "/update-user") {
+              const sanitized = { ...user };
+              delete sanitized.role;
+              delete sanitized.isActive;
+              return { data: sanitized };
+            }
+            return { data: user };
           },
         },
       },
