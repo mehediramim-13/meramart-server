@@ -3,6 +3,7 @@ import { sendSuccess } from "../utils/apiResponse.js";
 import * as userService from "../services/user.service.js";
 import * as storeService from "../services/store.service.js";
 import * as categoryService from "../services/category.service.js";
+import * as paymentService from "../services/payment.service.js";
 
 export const getUsers = asyncHandler(async (req, res) => {
   const { users, meta } = await userService.listAdminUsers(req.validated.query);
@@ -69,4 +70,11 @@ export const updateCategory = asyncHandler(async (req, res) => {
 export const deleteCategory = asyncHandler(async (req, res) => {
   const result = await categoryService.deleteCategory(req.validated.params.id);
   return sendSuccess(res, { data: result });
+});
+
+export const getTransactions = asyncHandler(async (req, res) => {
+  const { transactions, meta } = await paymentService.listAdminTransactions(
+    req.validated.query
+  );
+  return sendSuccess(res, { data: transactions, meta });
 });

@@ -4,6 +4,7 @@ import cors from "cors";
 import morgan from "morgan";
 import { env } from "./config/env.js";
 import { betterAuthExpressHandler } from "./config/auth.js";
+import { stripeWebhook } from "./controllers/payment.controller.js";
 import { apiLimiter } from "./middleware/rateLimit.middleware.js";
 import { notFoundHandler, errorHandler } from "./middleware/error.middleware.js";
 import apiRouter from "./routes/index.js";
@@ -35,7 +36,12 @@ if (!env.isProduction) {
   app.use(morgan("dev"));
 }
 
-// NOTE: Stripe raw-body webhook (POST /api/payments/webhook) mounts BEFORE express.json() in Module 10.
+// Stripe webhook MUST receive raw body BEFORE express.json() for signature verification
+app.post(
+  "/api/payments/webhook",
+  express.raw({ type: "application/json" }),
+  stripeWebhook
+);
 
 // Better Auth handler MUST be mounted BEFORE express.json() (Express 5 wildcard: *splat)
 app.all("/api/auth/*splat", betterAuthExpressHandler);

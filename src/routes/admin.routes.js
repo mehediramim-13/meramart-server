@@ -16,6 +16,7 @@ import {
   updateCategorySchema,
   categoryIdParamSchema,
 } from "../validators/category.validator.js";
+import { adminTransactionsQuerySchema } from "../validators/payment.validator.js";
 import * as adminController from "../controllers/admin.controller.js";
 
 const router = Router();
@@ -49,6 +50,13 @@ router.delete(
   "/categories/:id",
   validate(categoryIdParamSchema),
   adminController.deleteCategory
+);
+
+// Transactions
+router.get(
+  "/transactions",
+  validate(adminTransactionsQuerySchema),
+  adminController.getTransactions
 );
 
 export default router;
