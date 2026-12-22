@@ -9,6 +9,7 @@ import {
 } from "../models/index.js";
 import { refundPaymentIntent } from "../config/stripe.js";
 import { calculateDeliveryCharge, clearCart } from "./cart.service.js";
+import { getCustomerOrderStats } from "./analytics.service.js";
 import { AppError } from "../utils/appError.js";
 import {
   COUPON_TYPE,
@@ -318,7 +319,7 @@ export async function listCustomerOrders(customerId, { status, page = 1, limit =
   if (status) filter.orderStatus = status;
 
   const skip = (page - 1) * limit;
-  const [orders, total, statsAgg] = await Promise.all([
+  const [orders, total, stats] = await Promise.all([
     Order.find(filter)
       .populate("store", "name slug address")
       .sort({ createdAt: -1 })
@@ -326,70 +327,8 @@ export async function listCustomerOrders(customerId, { status, page = 1, limit =
       .limit(limit)
       .lean(),
     Order.countDocuments(filter),
-    Order.aggregate([
-      { $match: { customer: customerId } },
-      {
-        $facet: {
-          summary: [
-            {
-              $group: {
-                _id: null,
-                totalOrders: { $sum: 1 },
-                totalSpent: {
-                  $sum: {
-                    $cond: [
-                      { $eq: ["$paymentStatus", PAYMENT_STATUS.PAID] },
-                      "$total",
-                      0,
-                    ],
-                  },
-                },
-                deliveredOrders: {
-                  $sum: {
-                    $cond: [
-                      { $eq: ["$orderStatus", ORDER_STATUS.DELIVERED] },
-                      1,
-                      0,
-                    ],
-                  },
-                },
-                activeOrders: {
-                  $sum: {
-                    $cond: [
-                      {
-                        $not: [
-                          {
-                            $in: [
-                              "$orderStatus",
-                              [ORDER_STATUS.DELIVERED, ORDER_STATUS.CANCELLED],
-                            ],
-                          },
-                        ],
-                      },
-                      1,
-                      0,
-                    ],
-                  },
-                },
-              },
-            },
-          ],
-          statusBreakdown: [
-            { $group: { _id: "$orderStatus", count: { $sum: 1 } } },
-            { $project: { _id: 0, status: "$_id", count: 1 } },
-          ],
-        },
-      },
-    ]),
+    getCustomerOrderStats(customerId),
   ]);
-
-  const summary = statsAgg[0]?.summary?.[0] || {
-    totalOrders: 0,
-    totalSpent: 0,
-    deliveredOrders: 0,
-    activeOrders: 0,
-  };
-  delete summary._id;
 
   return {
     orders,
@@ -398,10 +337,7 @@ export async function listCustomerOrders(customerId, { status, page = 1, limit =
       limit,
       total,
       totalPages: Math.ceil(total / limit) || 1,
-      stats: {
-        ...summary,
-        statusBreakdown: statsAgg[0]?.statusBreakdown || [],
-      },
+      stats,
     },
   };
 }

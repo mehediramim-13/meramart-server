@@ -23,6 +23,9 @@ const router = Router();
 
 router.use(requireAuth, requireRole(ROLES.ADMIN));
 
+// Overview Analytics
+router.get("/overview", adminController.getOverview);
+
 // Users & Managers
 router.get("/users", validate(adminUsersQuerySchema), adminController.getUsers);
 router.get("/managers", adminController.getManagers);

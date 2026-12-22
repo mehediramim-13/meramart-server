@@ -23,6 +23,9 @@ const router = Router();
 // Every manager route verifies authentication, manager role, and resolves the manager's assigned store from DB
 router.use(requireAuth, requireRole(ROLES.MANAGER), attachManagerStore);
 
+// Overview Analytics
+router.get("/overview", managerController.getManagerOverview);
+
 // Products
 router.get(
   "/products",

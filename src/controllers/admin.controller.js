@@ -4,6 +4,12 @@ import * as userService from "../services/user.service.js";
 import * as storeService from "../services/store.service.js";
 import * as categoryService from "../services/category.service.js";
 import * as paymentService from "../services/payment.service.js";
+import * as analyticsService from "../services/analytics.service.js";
+
+export const getOverview = asyncHandler(async (_req, res) => {
+  const overview = await analyticsService.getAdminOverview();
+  return sendSuccess(res, { data: overview });
+});
 
 export const getUsers = asyncHandler(async (req, res) => {
   const { users, meta } = await userService.listAdminUsers(req.validated.query);

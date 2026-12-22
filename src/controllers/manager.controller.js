@@ -2,6 +2,12 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { sendSuccess } from "../utils/apiResponse.js";
 import * as productService from "../services/product.service.js";
 import * as orderService from "../services/order.service.js";
+import * as analyticsService from "../services/analytics.service.js";
+
+export const getManagerOverview = asyncHandler(async (req, res) => {
+  const overview = await analyticsService.getManagerOverview(req.managerStore._id);
+  return sendSuccess(res, { data: overview });
+});
 
 export const getManagerProducts = asyncHandler(async (req, res) => {
   const { products, meta } = await productService.listManagerProducts(
